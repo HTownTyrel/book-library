@@ -5,8 +5,7 @@ import { subscribeToLibrary, saveLibrary } from "./lib/cloudData.js";
 import { INITIAL_DATA } from "./data/initialData.js";
 import { GLOBAL_CSS } from "./styles/globalCss.js";
 import { inputStyle } from "./styles/sharedStyles.js";
-import { seriesProgress, uniqueId, groupSeriesByAuthor, uniqueAuthorNames } from "./lib/helpers.js";
-import { findNewReleases, CHECK_INTERVAL_MS } from "./lib/releaseCheck.js";
+import { seriesProgress, groupSeriesByAuthor, uniqueAuthorNames } from "./lib/helpers.js";
 import { fetchBookCover } from "./lib/bookCovers.js";
 import { AuthorSection } from "./components/AuthorSection.jsx";
 import { CurrentlyReadingBanner } from "./components/CurrentlyReadingBanner.jsx";
@@ -22,15 +21,6 @@ function seriesMatchesQuery(series, query) {
   if (series.name.toLowerCase().includes(q)) return true;
   if (series.author.toLowerCase().includes(q)) return true;
   return series.books.some((b) => b.title.toLowerCase().includes(q));
-}
-
-// A Google Books "publishedDate" can be a full date, just a year, or
-// missing. If we can't tell it's in the future, we assume it's already out.
-function inferReleased(publishedDate) {
-  if (!publishedDate) return true;
-  const time = new Date(publishedDate).getTime();
-  if (Number.isNaN(time)) return true;
-  return time <= Date.now();
 }
 
 // Top-level component: figures out whether anyone's signed in, and
@@ -67,16 +57,13 @@ function LibraryView({ uid }) {
   const [editMode, setEditMode] = useState(false);
   const [addingSeries, setAddingSeries] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [checkingReleases, setCheckingReleases] = useState(false);
   const seededRef = useRef(false);
-  const releaseCheckRanRef = useRef(false);
   const coversInFlightRef = useRef(new Set());
 
   // Subscribe to this user's library doc. Any write from this device or
   // any other device shows up here automatically.
   useEffect(() => {
     seededRef.current = false;
-    releaseCheckRanRef.current = false;
     const unsubscribe = subscribeToLibrary(uid, (remoteData) => {
       if (remoteData) {
         if (remoteData.genres && !remoteData.series) {
@@ -86,7 +73,6 @@ function LibraryView({ uid }) {
           // its old genre name as harmless leftover metadata, in case
           // it's ever useful again, but nothing groups by it anymore.
           const migrated = {
-            releaseChecks: remoteData.releaseChecks || {},
             covers: remoteData.covers || {},
             series: remoteData.genres.flatMap((g) =>
               g.series.map((s) => ({ ...s, genre: g.name }))
@@ -95,7 +81,7 @@ function LibraryView({ uid }) {
           setData(migrated);
           saveLibrary(uid, migrated).catch(() => {/* will retry via Firestore's own offline queue */});
         } else {
-          setData({ releaseChecks: {}, covers: {}, ...remoteData });
+          setData({ covers: {}, ...remoteData });
         }
       } else if (!seededRef.current) {
         // First time this account has used the app - seed it with the
@@ -225,53 +211,6 @@ function LibraryView({ uid }) {
     URL.revokeObjectURL(url);
   };
 
-  // Runs the "any new books out?" check for a list of author names.
-  // Skips authors that were checked recently unless `force` is set (used
-  // by the manual "Check releases" button). Results are saved back to
-  // Firestore so every device shares the same findings and throttling.
-  const runReleaseChecks = useCallback(async (authorNames, { force = false } = {}) => {
-    if (!data) return;
-    const now = Date.now();
-    const dueAuthors = authorNames.filter((name) => {
-      if (force) return true;
-      const existing = data.releaseChecks?.[name];
-      return !existing || now - new Date(existing.lastChecked).getTime() > CHECK_INTERVAL_MS;
-    });
-    if (dueAuthors.length === 0) return;
-
-    setCheckingReleases(true);
-    const results = {};
-    await Promise.all(dueAuthors.map(async (authorName) => {
-      const knownTitles = data.series
-        .filter((s) => s.author.toLowerCase() === authorName.toLowerCase())
-        .flatMap((s) => s.books.map((b) => b.title));
-      const dismissed = data.releaseChecks?.[authorName]?.dismissed || [];
-      try {
-        const found = await findNewReleases(authorName, knownTitles, dismissed);
-        results[authorName] = {
-          lastChecked: new Date().toISOString(),
-          dismissed,
-          candidates: found,
-        };
-      } catch {
-        // Google Books hiccup or rate limit - just skip, we'll retry next time.
-      }
-    }));
-    setCheckingReleases(false);
-
-    if (Object.keys(results).length > 0) {
-      updateData((prev) => ({ ...prev, releaseChecks: { ...prev.releaseChecks, ...results } }));
-    }
-  }, [data, updateData]);
-
-  // Kick off an automatic (throttled) check once per session, right
-  // after the library first loads.
-  useEffect(() => {
-    if (!data || releaseCheckRanRef.current) return;
-    releaseCheckRanRef.current = true;
-    runReleaseChecks(uniqueAuthorNames(data.series));
-  }, [data, runReleaseChecks]);
-
   // Fetches a cover thumbnail (via its first book) for any series that
   // doesn't have one cached yet - runs whenever the library changes, so
   // newly added series pick up a cover without needing a special case,
@@ -304,79 +243,6 @@ function LibraryView({ uid }) {
       }
     })();
   }, [data, updateData]);
-
-  // Adding a series from Discover is like handleAddSeries, but when it
-  // introduces an author you don't have anything else by yet, we also
-  // immediately (not waiting for the daily throttle) look up the rest of
-  // their catalog, so Discover can offer their other books right away.
-  const handleAddSeriesFromDiscover = useCallback((series) => {
-    const isNewAuthor = !data.series.some((s) => s.author.toLowerCase() === series.author.toLowerCase());
-    handleAddSeries(series);
-    if (isNewAuthor) {
-      runReleaseChecks([series.author], { force: true });
-    }
-  }, [data, handleAddSeries, runReleaseChecks]);
-
-  const handleAddReleaseCandidate = useCallback((authorName, candidate, seriesId) => {
-    updateData((prev) => {
-      const series = prev.series.find((s) => s.id === seriesId);
-      if (!series) return prev;
-      const nextNum = series.books.length > 0 ? Math.max(...series.books.map((b) => b.bookNum)) + 1 : 1;
-      const released = inferReleased(candidate.publishedDate);
-      const book = { id: `${seriesId}-${uniqueId()}`, bookNum: nextNum, title: candidate.title, read: false, released };
-      if (!released) book.releaseDate = candidate.publishedDate;
-      const existing = prev.releaseChecks[authorName];
-      return {
-        ...prev,
-        series: prev.series.map((s) =>
-          s.id !== seriesId ? s : { ...s, books: [...s.books, book].sort((a, b) => a.bookNum - b.bookNum) }
-        ),
-        releaseChecks: {
-          ...prev.releaseChecks,
-          [authorName]: { ...existing, candidates: existing.candidates.filter((c) => c.title !== candidate.title) },
-        },
-      };
-    });
-  }, [updateData]);
-
-  // Files a candidate as book 1 of a brand-new series, for when it
-  // clearly isn't part of any series you already have by this author.
-  const handleAddCandidateAsNewSeries = useCallback((authorName, candidate, seriesName) => {
-    updateData((prev) => {
-      const released = inferReleased(candidate.publishedDate);
-      const seriesId = `s-${uniqueId()}`;
-      const book = { id: `${seriesId}-${uniqueId()}`, bookNum: 1, title: candidate.title, read: false, released };
-      if (!released) book.releaseDate = candidate.publishedDate;
-      const newSeries = { id: seriesId, name: seriesName, author: authorName, books: [book] };
-      const existing = prev.releaseChecks[authorName];
-      return {
-        ...prev,
-        series: [...prev.series, newSeries],
-        releaseChecks: {
-          ...prev.releaseChecks,
-          [authorName]: { ...existing, candidates: existing.candidates.filter((c) => c.title !== candidate.title) },
-        },
-      };
-    });
-  }, [updateData]);
-
-  const handleDismissCandidate = useCallback((authorName, title) => {
-    updateData((prev) => {
-      const existing = prev.releaseChecks?.[authorName];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        releaseChecks: {
-          ...prev.releaseChecks,
-          [authorName]: {
-            ...existing,
-            candidates: existing.candidates.filter((c) => c.title !== title),
-            dismissed: [...(existing.dismissed || []), title],
-          },
-        },
-      };
-    });
-  }, [updateData]);
 
   // Filter series down to whatever matches the search box, then group
   // the result by author. With no query, everything passes through.
@@ -440,19 +306,6 @@ function LibraryView({ uid }) {
             title="Download your whole library as a JSON backup file"
           >
             BACKUP
-          </button>
-          <button
-            disabled={checkingReleases}
-            onClick={() => runReleaseChecks(uniqueAuthorNames(data.series), { force: true })}
-            style={{
-              background: "transparent", border: "1px solid #2a2a44",
-              color: checkingReleases ? "#ff2bd6" : "#54546a",
-              borderRadius: 4, padding: "6px 10px", fontSize: 11,
-              fontFamily: "'JetBrains Mono', monospace", letterSpacing: 0.5,
-            }}
-            title="Check Google Books for new releases from every author in your library"
-          >
-            {checkingReleases ? "CHECKING..." : "CHECK RELEASES"}
           </button>
           <button onClick={() => signOut(auth)} style={{
             background: "transparent", border: "1px solid #2a2a44", color: "#54546a",
@@ -525,10 +378,6 @@ function LibraryView({ uid }) {
                 onEditSeries={handleEditSeries}
                 forceOpen={!!trimmedQuery}
                 seriesForceOpenIds={matchedSeriesIds}
-                candidates={data.releaseChecks?.[author.name]?.candidates}
-                onAddCandidate={handleAddReleaseCandidate}
-                onDismissCandidate={handleDismissCandidate}
-                onAddCandidateAsNewSeries={handleAddCandidateAsNewSeries}
               />
             ))}
           </div>
@@ -560,12 +409,7 @@ function LibraryView({ uid }) {
         {!trimmedQuery && (
           <DiscoverSection
             existingSeries={data.series}
-            onAddSeries={handleAddSeriesFromDiscover}
-            releaseChecks={data.releaseChecks}
-            onAddCandidate={handleAddReleaseCandidate}
-            onDismissCandidate={handleDismissCandidate}
-            onAddCandidateAsNewSeries={handleAddCandidateAsNewSeries}
-            checkingReleases={checkingReleases}
+            onAddSeries={handleAddSeries}
           />
         )}
       </main>

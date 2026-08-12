@@ -9,7 +9,6 @@
 // genre-based organization - nothing in the app groups by it anymore, but
 // keeping it around costs nothing and means the information isn't lost.
 export const INITIAL_DATA = {
-  releaseChecks: {},
   covers: {},
   series: [
     {
