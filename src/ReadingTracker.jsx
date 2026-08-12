@@ -41,7 +41,7 @@ export default function ReadingTracker() {
   }, []);
 
   if (user === undefined) {
-    return <div style={{ minHeight: "100vh", background: "#0b0b12" }} />;
+    return <div style={{ minHeight: "100vh", background: "#eef0f4" }} />;
   }
   if (user === null) {
     return <SignIn />;
@@ -262,7 +262,7 @@ function LibraryView({ uid }) {
   }, [visibleSeries, trimmedQuery]);
 
   if (!data) {
-    return <div style={{ minHeight: "100vh", background: "#0b0b12", color: "#54546a", padding: 24, fontFamily: "'JetBrains Mono', monospace" }}>Loading your library...</div>;
+    return <div style={{ minHeight: "100vh", background: "#eef0f4", color: "#5b6478", padding: 24, fontFamily: "'JetBrains Mono', monospace" }}>Loading your library...</div>;
   }
 
   // Grand totals (always reflect the full library, not the filtered view)
@@ -271,14 +271,14 @@ function LibraryView({ uid }) {
   const totalAuthors = uniqueAuthorNames(data.series).length;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0b0b12", color: "#d0d0e8", paddingBottom: 80 }}>
+    <div style={{ minHeight: "100vh", background: "#eef0f4", color: "#1c2333", paddingBottom: 80 }}>
 
       {/* HEADER */}
       <header style={{
         position: "sticky", top: 0, zIndex: 200,
-        background: "#0b0b12ee",
+        background: "#eef0f4ee",
         backdropFilter: "blur(8px)",
-        borderBottom: "1px solid #14142a",
+        borderBottom: "1px solid #d8dce6",
         padding: "14px 16px",
         display: "flex", alignItems: "center", justifyContent: "space-between",
         gap: 8, flexWrap: "wrap",
@@ -287,11 +287,11 @@ function LibraryView({ uid }) {
           <h1 style={{
             margin: 0, fontSize: 20, fontWeight: 700,
             fontFamily: "'Playfair Display', Georgia, serif",
-            color: "#baf9ff", letterSpacing: 1,
+            color: "#2d4a7a", letterSpacing: 1,
           }}>
             Reading Tracker
           </h1>
-          <div style={{ fontSize: 11, color: "#44445a", fontFamily: "'JetBrains Mono', monospace", marginTop: 2 }}>
+          <div style={{ fontSize: 11, color: "#5b6478", fontFamily: "'JetBrains Mono', monospace", marginTop: 2 }}>
             {totalRead} of {totalBooks} books read - {totalAuthors} authors, {data.series.length} series
           </div>
         </div>
@@ -299,7 +299,7 @@ function LibraryView({ uid }) {
           <button
             onClick={handleExportBackup}
             style={{
-              background: "transparent", border: "1px solid #2a2a44", color: "#54546a",
+              background: "transparent", border: "1px solid #c8cfdc", color: "#5b6478",
               borderRadius: 4, padding: "6px 10px", fontSize: 11,
               fontFamily: "'JetBrains Mono', monospace", letterSpacing: 0.5,
             }}
@@ -308,7 +308,7 @@ function LibraryView({ uid }) {
             BACKUP
           </button>
           <button onClick={() => signOut(auth)} style={{
-            background: "transparent", border: "1px solid #2a2a44", color: "#54546a",
+            background: "transparent", border: "1px solid #c8cfdc", color: "#5b6478",
             borderRadius: 4, padding: "6px 10px", fontSize: 11,
             fontFamily: "'JetBrains Mono', monospace", letterSpacing: 0.5,
           }} title="Sign out">
@@ -317,9 +317,9 @@ function LibraryView({ uid }) {
           <button
             onClick={() => { setEditMode((e) => !e); setAddingSeries(false); }}
             style={{
-              background: editMode ? "#00f0ff18" : "transparent",
-              border: `1px solid ${editMode ? "#00f0ff" : "#2a2a44"}`,
-              color: editMode ? "#00f0ff" : "#54546a",
+              background: editMode ? "#2d4a7a14" : "transparent",
+              border: `1px solid ${editMode ? "#2d4a7a" : "#c8cfdc"}`,
+              color: editMode ? "#2d4a7a" : "#5b6478",
               borderRadius: 4, padding: "6px 12px",
               fontSize: 11, fontFamily: "'JetBrains Mono', monospace",
               letterSpacing: 1, transition: "all 0.15s",
@@ -340,7 +340,7 @@ function LibraryView({ uid }) {
           style={{ ...inputStyle, width: "100%", padding: "8px 12px", fontSize: 13 }}
         />
         {trimmedQuery && (
-          <div style={{ fontSize: 11, color: "#44445a", fontFamily: "'JetBrains Mono', monospace", margin: "6px 2px 0" }}>
+          <div style={{ fontSize: 11, color: "#5b6478", fontFamily: "'JetBrains Mono', monospace", margin: "6px 2px 0" }}>
             {visibleSeries.length} series matched
           </div>
         )}
@@ -360,9 +360,9 @@ function LibraryView({ uid }) {
             <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 2px 6px" }}>
               <span style={{
                 fontSize: 13, fontFamily: "'JetBrains Mono', monospace",
-                color: "#3a3a5a", letterSpacing: 2,
+                color: "#9aa3b8", letterSpacing: 2,
               }}>{group.letter}</span>
-              <div style={{ flex: 1, height: 1, background: "#1a1a2e" }} />
+              <div style={{ flex: 1, height: 1, background: "#d8dce6" }} />
             </div>
             {group.authors.map((author) => (
               <AuthorSection
@@ -384,7 +384,7 @@ function LibraryView({ uid }) {
         ))}
 
         {trimmedQuery && authorLetterGroups.length === 0 && (
-          <div style={{ padding: "24px 14px", textAlign: "center", color: "#44445a", fontFamily: "'JetBrains Mono', monospace", fontSize: 13 }}>
+          <div style={{ padding: "24px 14px", textAlign: "center", color: "#5b6478", fontFamily: "'JetBrains Mono', monospace", fontSize: 13 }}>
             No series match "{trimmedQuery}"
           </div>
         )}
@@ -395,7 +395,7 @@ function LibraryView({ uid }) {
             {!addingSeries ? (
               <button onClick={() => setAddingSeries(true)} style={{
                 width: "100%", background: "none",
-                border: "1px dashed #2a2a44", color: "#44445a",
+                border: "1px dashed #c8cfdc", color: "#5b6478",
                 borderRadius: 4, padding: "10px", fontSize: 13,
                 fontFamily: "'JetBrains Mono', monospace", letterSpacing: 0.5,
               }}>+ add series</button>

@@ -1,6 +1,6 @@
 ﻿export const inputStyle = {
-  background: "#14142a", border: "1px solid #2a2a44", borderRadius: 4,
-  color: "#d0d0e8", fontSize: 13, padding: "5px 8px",
+  background: "#ffffff", border: "1px solid #c8cfdc", borderRadius: 4,
+  color: "#1c2333", fontSize: 13, padding: "5px 8px",
   fontFamily: "'Source Serif 4', Georgia, serif",
 };
 

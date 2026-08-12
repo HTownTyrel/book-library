@@ -29,8 +29,8 @@ export function EditBookForm({ book, onSave, onCancel }) {
   return (
     <div className="rt-fade" style={{
       padding: "10px 14px 10px 36px",
-      background: "#0d0d1e",
-      borderBottom: "1px solid #1a1a2e",
+      background: "#ffffff",
+      borderBottom: "1px solid #dde2ec",
       display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center",
     }}>
       <input value={bookNum} onChange={e => setBookNum(e.target.value)} placeholder="#"
@@ -38,7 +38,7 @@ export function EditBookForm({ book, onSave, onCancel }) {
       <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Title"
         style={{ ...inputStyle, flex: 1, minWidth: 140 }}
         onKeyDown={e => e.key === "Enter" && submit()} />
-      <label style={{ fontSize: 12, color: "#666", display: "flex", alignItems: "center", gap: 4 }}>
+      <label style={{ fontSize: 12, color: "#5b6478", display: "flex", alignItems: "center", gap: 4 }}>
         <input type="checkbox" checked={unreleased} onChange={e => setUnreleased(e.target.checked)} />
         Unreleased
       </label>
@@ -46,13 +46,13 @@ export function EditBookForm({ book, onSave, onCancel }) {
         <input value={releaseDate} onChange={e => setReleaseDate(e.target.value)}
           placeholder="Release (e.g. Jul 2026)" style={{ ...inputStyle, width: 130 }} />
       ) : (
-        <label style={{ fontSize: 12, color: "#666", display: "flex", alignItems: "center", gap: 4 }}>
+        <label style={{ fontSize: 12, color: "#5b6478", display: "flex", alignItems: "center", gap: 4 }}>
           <input type="checkbox" checked={read} onChange={e => setRead(e.target.checked)} />
           Read
         </label>
       )}
-      <button onClick={submit} style={btnStyle("#00f0ff", "#1a1208")}>Save</button>
-      <button onClick={onCancel} style={btnStyle("#444", "#111")}>Cancel</button>
+      <button onClick={submit} style={btnStyle("#2d4a7a", "#eef0f4")}>Save</button>
+      <button onClick={onCancel} style={btnStyle("#5b6478", "#eef0f4")}>Cancel</button>
     </div>
   );
 }

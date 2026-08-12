@@ -20,9 +20,9 @@ export function AuthorSection({
       <div className="rt-genre-toggle" onClick={() => setManuallyOpen(o => !o)} style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: "12px 14px",
-        background: "#111120",
-        border: "1px solid #1a1a30",
-        borderLeft: "3px solid #00f0ff",
+        background: "#ffffff",
+        border: "1px solid #dde2ec",
+        borderLeft: "3px solid #2d4a7a",
         borderRadius: "0 4px 4px 0",
         cursor: "pointer",
         transition: "opacity 0.12s",
@@ -30,7 +30,7 @@ export function AuthorSection({
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1 }}>
           <span style={{
-            fontSize: 13, color: "#00f0ff66",
+            fontSize: 13, color: "#2d4a7a99",
             transform: open ? "rotate(90deg)" : "none",
             transition: "transform 0.15s", flexShrink: 0,
           }}>{"▶"}</span>
@@ -38,10 +38,10 @@ export function AuthorSection({
             <h2 style={{
               margin: 0, fontSize: 17, fontWeight: 700,
               fontFamily: "'Playfair Display', Georgia, serif",
-              color: "#baf9ff", letterSpacing: 0.5,
+              color: "#1c3a66", letterSpacing: 0.5,
             }}>{author.name}</h2>
             <div style={{
-              fontSize: 11, color: "#54546a",
+              fontSize: 11, color: "#5b6478",
               fontFamily: "'JetBrains Mono', monospace", marginTop: 2,
             }}>
               {author.series.length} series
@@ -54,7 +54,7 @@ export function AuthorSection({
       {/* Series list */}
       {open && (
         <div className="rt-fade" style={{
-          marginLeft: 12, borderLeft: "1px solid #1a1a2e", marginBottom: 6,
+          marginLeft: 12, borderLeft: "1px solid #d8dce6", marginBottom: 6,
         }}>
           {author.series.map(s => (
             <SeriesSection

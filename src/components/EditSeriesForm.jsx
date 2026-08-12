@@ -15,8 +15,8 @@ export function EditSeriesForm({ series, onSave, onCancel }) {
 
   return (
     <div className="rt-fade" style={{
-      padding: "10px 14px", background: "#0d0d1e",
-      borderBottom: "1px solid #1a1a2e",
+      padding: "10px 14px", background: "#ffffff",
+      borderBottom: "1px solid #dde2ec",
       display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center",
     }}>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Series name"
@@ -25,8 +25,8 @@ export function EditSeriesForm({ series, onSave, onCancel }) {
       <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author"
         style={{ ...inputStyle, flex: 1, minWidth: 120 }}
         onKeyDown={e => e.key === "Enter" && submit()} />
-      <button onClick={submit} style={btnStyle("#00f0ff", "#1a1208")}>Save</button>
-      <button onClick={onCancel} style={btnStyle("#444", "#111")}>Cancel</button>
+      <button onClick={submit} style={btnStyle("#2d4a7a", "#eef0f4")}>Save</button>
+      <button onClick={onCancel} style={btnStyle("#5b6478", "#eef0f4")}>Cancel</button>
     </div>
   );
 }

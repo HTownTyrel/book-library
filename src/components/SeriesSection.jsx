@@ -29,13 +29,13 @@ export function SeriesSection({ series, editMode, onToggleBook, onToggleReading,
       ) : (
         <div className="rt-series-toggle" onClick={() => setManuallyOpen(o => !o)} style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "8px 14px", background: "#0e0e1c",
-          borderBottom: "1px solid #14142a", transition: "background 0.12s",
+          padding: "8px 14px", background: "#f5f7fa",
+          borderBottom: "1px solid #dde2ec", transition: "background 0.12s",
           cursor: "pointer",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0 }}>
             <span style={{
-              fontSize: 12, color: "#3a3a5a",
+              fontSize: 12, color: "#9aa3b8",
               transform: open ? "rotate(90deg)" : "none",
               transition: "transform 0.15s", flexShrink: 0,
             }}>{"▶"}</span>
@@ -45,7 +45,7 @@ export function SeriesSection({ series, editMode, onToggleBook, onToggleReading,
                 alt=""
                 style={{
                   width: 26, height: 38, objectFit: "cover",
-                  borderRadius: 2, flexShrink: 0, border: "1px solid #1a1a2e",
+                  borderRadius: 2, flexShrink: 0, border: "1px solid #d8dce6",
                 }}
               />
             )}
@@ -53,7 +53,7 @@ export function SeriesSection({ series, editMode, onToggleBook, onToggleReading,
               <div style={{
                 fontSize: 14, fontWeight: 600,
                 fontFamily: "'Source Serif 4', Georgia, serif",
-                color: "#a8a8cc", lineHeight: 1.2, letterSpacing: 0.2,
+                color: "#2a3245", lineHeight: 1.2, letterSpacing: 0.2,
               }}>
                 {series.name}
               </div>
@@ -65,14 +65,14 @@ export function SeriesSection({ series, editMode, onToggleBook, onToggleReading,
               <button onClick={e => { e.stopPropagation(); setEditingSeries(true); }}
                 style={{
                   background: "none", border: "none",
-                  color: "#00f0ff", fontSize: 11, padding: "0 4px",
+                  color: "#2d4a7a", fontSize: 11, padding: "0 4px",
                   opacity: 0.7, fontFamily: "'JetBrains Mono', monospace",
                 }}>EDIT</button>
             )}
             {editMode && (
               <button onClick={e => { e.stopPropagation(); onDeleteSeries(series.id); }}
                 style={{
-                  background: "none", border: "1px solid #5a2a2a", color: "#884444",
+                  background: "none", border: "1px solid #c8a0a0", color: "#a23b3b",
                   borderRadius: 3, padding: "1px 6px", fontSize: 11,
                   fontFamily: "'JetBrains Mono', monospace",
                 }}>DEL</button>
@@ -102,9 +102,9 @@ export function SeriesSection({ series, editMode, onToggleBook, onToggleReading,
             )
           ))}
           {editMode && !addingBook && (
-            <div style={{ padding: "6px 14px 6px 36px", background: "#0c0c18" }}>
+            <div style={{ padding: "6px 14px 6px 36px", background: "#f5f7fa" }}>
               <button onClick={() => setAddingBook(true)} style={{
-                background: "none", border: "1px dashed #2a2a44", color: "#44445a",
+                background: "none", border: "1px dashed #c8cfdc", color: "#5b6478",
                 borderRadius: 4, padding: "4px 12px", fontSize: 12,
                 fontFamily: "'JetBrains Mono', monospace", width: "100%",
               }}>+ add book</button>

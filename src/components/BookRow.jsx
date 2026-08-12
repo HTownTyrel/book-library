@@ -5,7 +5,7 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
     <div className="rt-book-row" style={{
       display: "flex", alignItems: "center", gap: 10,
       padding: "7px 14px 7px 36px",
-      borderBottom: "1px solid #0f0f1a",
+      borderBottom: "1px solid #e6e9f0",
       background: "transparent",
       transition: "background 0.12s",
     }}>
@@ -19,7 +19,7 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
       <span style={{
         fontFamily: "'JetBrains Mono', monospace",
         fontSize: 10,
-        color: "#3a3a55",
+        color: "#9aa3b8",
         minWidth: 22,
         flexShrink: 0,
       }}>
@@ -28,7 +28,7 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
       <span style={{
         fontSize: 15,
         fontFamily: "'Source Serif 4', Georgia, serif",
-        color: book.read ? "#3f6e50" : isUnreleased ? "#3a3a52" : "#c8c8dc",
+        color: book.read ? "#3f7a52" : isUnreleased ? "#7a8296" : "#1c2333",
         textDecoration: book.read ? "line-through" : "none",
         fontStyle: isUnreleased ? "italic" : "normal",
         flex: 1,
@@ -36,7 +36,7 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
       }}>
         {book.title}
         {isUnreleased && (
-          <span style={{ fontSize: 12, color: "#454560", marginLeft: 8 }}>
+          <span style={{ fontSize: 12, color: "#9aa3b8", marginLeft: 8 }}>
             ({book.releaseDate})
           </span>
         )}
@@ -46,9 +46,9 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
           onClick={() => onToggleReading(seriesId, book.id)}
           title={book.reading ? "Stop reading" : "Mark as currently reading"}
           style={{
-            background: book.reading ? "#ffb34722" : "none",
-            border: `1px solid ${book.reading ? "#ffb347" : "#2a2a44"}`,
-            color: book.reading ? "#ffb347" : "#54546a",
+            background: book.reading ? "#b8752a18" : "none",
+            border: `1px solid ${book.reading ? "#b8752a" : "#c8cfdc"}`,
+            color: book.reading ? "#b8752a" : "#5b6478",
             borderRadius: 3, padding: "1px 6px", fontSize: 10,
             fontFamily: "'JetBrains Mono', monospace", flexShrink: 0,
           }}
@@ -60,7 +60,7 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
         <>
           <button onClick={() => onEdit(book.id)} style={{
             background: "none", border: "none",
-            color: "#00f0ff", fontSize: 12, padding: "0 4px",
+            color: "#2d4a7a", fontSize: 12, padding: "0 4px",
             opacity: 0.7, transition: "opacity 0.1s",
           }} title="Edit book"
             onMouseOver={e => e.target.style.opacity = 1}
@@ -68,7 +68,7 @@ export function BookRow({ book, seriesId, onToggle, onToggleReading, editMode, o
           >EDIT</button>
           <button onClick={() => onDelete(seriesId, book.id)} style={{
             background: "none", border: "none",
-            color: "#5a2a2a", fontSize: 14, padding: "0 4px",
+            color: "#a23b3b", fontSize: 14, padding: "0 4px",
             opacity: 0.6, transition: "opacity 0.1s",
           }} title="Delete book"
             onMouseOver={e => e.target.style.opacity = 1}

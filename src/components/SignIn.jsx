@@ -27,14 +27,14 @@ export function SignIn() {
 
   return (
     <div style={{
-      minHeight: "100vh", background: "#0b0b12", color: "#d0d0e8",
+      minHeight: "100vh", background: "#eef0f4", color: "#1c2333",
       display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
     }}>
       <form onSubmit={submit} style={{
-        background: "#0e0e1e", border: "1px solid #2a2a44", borderRadius: 8,
+        background: "#ffffff", border: "1px solid #c8cfdc", borderRadius: 8,
         padding: 24, maxWidth: 360, width: "100%",
       }}>
-        <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 20, color: "#baf9ff", marginBottom: 16 }}>
+        <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 20, color: "#2d4a7a", marginBottom: 16 }}>
           Reading Tracker
         </div>
         <input
@@ -47,8 +47,8 @@ export function SignIn() {
           placeholder="Password" autoComplete="current-password"
           style={{ ...inputStyle, width: "100%", marginBottom: 12, padding: "8px 12px" }}
         />
-        {error && <div style={{ fontSize: 12, color: "#e87a7a", marginBottom: 10, fontFamily: "'JetBrains Mono', monospace" }}>{error}</div>}
-        <button type="submit" disabled={busy} style={{ ...btnStyle("#00f0ff", "#1a1208"), width: "100%", padding: "8px", opacity: busy ? 0.6 : 1 }}>
+        {error && <div style={{ fontSize: 12, color: "#a23b3b", marginBottom: 10, fontFamily: "'JetBrains Mono', monospace" }}>{error}</div>}
+        <button type="submit" disabled={busy} style={{ ...btnStyle("#2d4a7a", "#eef0f4"), width: "100%", padding: "8px", opacity: busy ? 0.6 : 1 }}>
           {busy ? "SIGNING IN..." : "SIGN IN"}
         </button>
       </form>
