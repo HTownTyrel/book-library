@@ -18,12 +18,22 @@ export function DiscoverSection({ existingSeries, onAddSeries }) {
   const [open, setOpen] = useState(false);
   const genreMap = { litRPG: "LitRPG / Fantasy", milThrill: "Military Thriller", polThrill: "Political / Religious Thriller" };
 
-  // Turns a curated suggestion into a real series in your library. We
-  // only know the series name/author/description from Discover - not
-  // individual book titles - so it starts with an empty book list, ready
-  // for you to fill in yourself.
+  // Turns a curated suggestion into a real series in your library. When
+  // the suggestion carries a `titles` list, we materialize every book in
+  // reading order (all unread, all released) so the whole series shows up
+  // ready to check off - no manual entry. Suggestions without a titles
+  // list (e.g. serialized web novels with no per-book breakdown) start
+  // empty, ready for you to fill in yourself.
   const handleAdd = (s) => {
-    onAddSeries({ id: `s-${uniqueId()}`, name: s.series, author: s.author, books: [] });
+    const id = `s-${uniqueId()}`;
+    const books = (s.titles || []).map((title, i) => ({
+      id: `${id}-${uniqueId()}`,
+      bookNum: i + 1,
+      title,
+      read: false,
+      released: true,
+    }));
+    onAddSeries({ id, name: s.series, author: s.author, books });
   };
 
   return (
@@ -86,7 +96,7 @@ export function DiscoverSection({ existingSeries, onAddSeries }) {
                           fontSize: 10, fontFamily: "'JetBrains Mono', monospace",
                           color: "#7a3d6b", border: "1px solid #7a3d6b44",
                           padding: "1px 6px", borderRadius: 3,
-                        }}>{s.books} books</span>
+                        }}>{s.titles ? s.titles.length : s.books} books</span>
                       </div>
                     </div>
                     <div style={{ fontSize: 12, color: "#5b6478", fontFamily: "'JetBrains Mono', monospace", marginTop: 2 }}>
