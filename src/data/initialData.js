@@ -311,6 +311,8 @@ export const INITIAL_DATA = {
         { id: "ox-9", bookNum: 9, title: "Lone Wolf", read: false, released: true },
         { id: "ox-10", bookNum: 10, title: "Nemesis", read: false, released: true },
         { id: "ox-11", bookNum: 11, title: "Antihero", read: false, released: true },
+        { id: "ox-11.5", bookNum: 11.5, title: "The Damage Man", read: false, released: true },
+        { id: "ox-12", bookNum: 12, title: "Last Man Standing", read: false, released: false, releaseDate: "February 9, 2027" },
       ],
     },
     {
