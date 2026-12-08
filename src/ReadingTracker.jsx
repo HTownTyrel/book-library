@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./lib/firebase.js";
 import { subscribeToLibrary, saveLibrary } from "./lib/cloudData.js";
 import { INITIAL_DATA } from "./data/initialData.js";
+import { applyLibraryPatches } from "./data/libraryPatches.js";
 import { GLOBAL_CSS } from "./styles/globalCss.js";
 import { inputStyle } from "./styles/sharedStyles.js";
 import { seriesProgress, groupSeriesByAuthor, uniqueAuthorNames } from "./lib/helpers.js";
@@ -81,7 +82,15 @@ function LibraryView({ uid }) {
           setData(migrated);
           saveLibrary(uid, migrated).catch(() => {/* will retry via Firestore's own offline queue */});
         } else {
-          setData({ covers: {}, ...remoteData });
+          // Adds any newly released books this account hasn't picked up
+          // yet (see libraryPatches.js). Runs once per patch per account.
+          const patched = applyLibraryPatches(remoteData);
+          if (patched) {
+            setData({ covers: {}, ...patched });
+            saveLibrary(uid, patched).catch(() => {/* will retry via Firestore's own offline queue */});
+          } else {
+            setData({ covers: {}, ...remoteData });
+          }
         }
       } else if (!seededRef.current) {
         // First time this account has used the app - seed it with the
